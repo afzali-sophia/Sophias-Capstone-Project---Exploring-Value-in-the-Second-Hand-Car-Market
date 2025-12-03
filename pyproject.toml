@@ -3,25 +3,19 @@ requires = ["setuptools>=45", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ETL-Project-Walkthough"
+name = "capstone-etl"
 version = "0.1.0"
-description = "An ETL project for extracting, transforming, and loading data."
-authors = [{name = "Your Name", email = "ewright@digitalfutures.com"}]
+description = "An ETL project for extracting, transforming, and loading vehicle listings data."
+authors = [
+    { name = "Sophia Afzali", email = "your.email@example.com" }
+]
 readme = "README.md"
-requires-python = ">=3.6"
+requires-python = ">=3.8"
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
+    "Operating System :: OS Independent"
 ]
-dynamic = ["dependencies"]
-
-[project.urls]
-Homepage = "https://github.com/de-2506-a/etl-walkthrough"
-
-[project.scripts]
-run_etl = "scripts.run_etl:main"
-run_tests = "tests.run_tests:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -29,3 +23,7 @@ include = ["*"]
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
+
+[project.scripts]
+run_etl = "scripts.run_etl:main"
+run_tests = "tests.run_tests:main"
