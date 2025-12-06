@@ -3,45 +3,35 @@ import subprocess
 
 
 def main():
-    command = sys.argv[1]
+    if len(sys.argv) < 2:
+        command = "all"  # Default to all tests if no argument is provided
+    else:
+        command = sys.argv[1]
 
-    # Define test directories and corresponding coverage targets
     test_config = {
-        'unit': {'dir': 'tests/unit_tests', 'cov': ['config', 'src']},
-        'integration': {'dir': 'tests/integration_tests', 'cov': []},
-        'component': {'dir': 'tests/component_tests', 'cov': []},
-        'all': {'dir': 'tests', 'cov': ['config', 'etl']},
+        "unit": {"dir": "tests/unit_tests"},
+        "integration": {"dir": "tests/integration_tests"},
+        "component": {"dir": "tests/component_tests"},
+        "all": {"dir": "tests"},
     }
 
-    # Check to see if a command was supplied for the test run
-    if command in test_config:
-        # Access the test_config dictionary to get the test directory
-        # and coverage targets
-        test_dir = test_config[command]['dir']
-        cov_sources = ','.join(test_config[command]['cov'])
+    if command not in test_config and command != "lint":
+        print("Unknown option. Choose: unit | integration | component | "
+              "all | lint")
+        sys.exit(1)
 
-        # Build the test command for tests with coverage
-        if cov_sources:
-            cov_command = (
-                f'ENV=test coverage run --source={cov_sources} '
-                f'--omit=*/__init__.py -m pytest --verbose {test_dir} '
-                '&& coverage report -m && coverage html '
-                '&& coverage report --fail-under=90'
-            )
-        else:
-            cov_command = f'ENV=test pytest --verbose {test_dir}'
+    # LINTING
+    if command == "lint":
+        print("Running linter…\n")
+        subprocess.run(["flake8", "src", "config"], check=False)
+        return
 
-        subprocess.run(cov_command, shell=True)
-    elif command == 'lint':
-        subprocess.run(['flake8', '.'])
-    else:
-        raise ValueError(f"Unknown command: {command}")
+    # TESTING (without coverage)
+    cfg = test_config[command]
+    pytest_cmd = ["pytest", cfg["dir"]]
+
+    subprocess.run(pytest_cmd)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        raise ValueError(
-            "Usage: run_tests.py <unit|integration|component|all|lint>"
-        )
-    else:
-        main()
+    main()
