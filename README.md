@@ -1,108 +1,138 @@
-#  Craigslist Used Car Listing - Exploring Value in the Second-Hand Market
+# Craigslist Used Car Listings – Exploring Value in the Second-Hand Market
 
-This project explores pricing trends in the used car market using a publicly available Craigslist Cars and Trucks dataset. It demonstrates a full ETL pipeline with data extraction, cleaning, transformation, and an interactive Streamlit dashboard for visual exploration.
+This project analyses pricing trends in the used car market using a large public **Craigslist Cars & Trucks** dataset (~450,000 rows). It demonstrates a full **ETL pipeline** (extract, transform, load), automated testing, and an interactive **Streamlit dashboard** for exploratory analysis.
 
+The aim is to understand how factors such as mileage, vehicle age, fuel type, and region influence car prices, while showcasing practical data engineering workflows on real-world, messy data.
 
-## Epic:
-As a car enthusiast who’s always scrolling through AutoTrader and Craigslist listings, I’ve often wondered how mileage, fuel type, and region affect pricing. This project let me explore that data first-hand through a full ETL pipeline, creating a Streamlit dashboard to share findings and practice agile delivery in a team setting.
 ---
 
-## User Stories
-- As a user, I want to see how car prices change with mileage so I can understand depreciation.
-- As a user, I want to filter listings by region to compare price differences.
-- As a data engineer, I want to clean inconsistent and missing values to ensure accurate analysis.
-- As a developer, I want to test my transformations so my ETL is reliable.
+## Project Motivation
 
+As a car enthusiast who regularly browses AutoTrader and Craigslist listings, I wanted to explore how real market data behaves at scale. This dataset reflects genuine real-world issues — inconsistent formats, missing values, outliers, and free-text entries — making it ideal for demonstrating realistic data cleaning, transformation, and testing logic.
 
-## Why This Dataset?
-I’m genuinely passionate about cars and love exploring the used market just for fun. This Craigslist dataset was the perfect playground: 450,000 rows of raw, messy listings filled with the kinds of inconsistencies you’d expect in real life. That made it ideal for demonstrating strong cleaning logic, testing, and visual storytelling.
+---
 
-## Tools & Packages Used
+## Key Features
+
+- End-to-end ETL pipeline built with Python
+- Extensive data cleaning and standardisation logic
+- Unit, component, and integration testing using pytest
+- Multi-page Streamlit dashboard for interactive analysis
+- Cross-platform compatibility (Windows and macOS)
+
+---
+
+## Tech Stack
+
+- **Python**
 - **pandas** – Core data manipulation
-- **numpy** – For calculations like price per mile
-- **Streamlit** – To create an interactive dashboard
-- **pytest** – For unit and component testing
-- **Altair** – Simple yet customisable visualisation library
-- **pathlib / os** – Safe file handling and pathing across platforms
-- **logging** – Robust, readable logging for debugging
+- **NumPy** – Derived metrics and calculations
+- **Streamlit** – Interactive dashboard
+- **Altair** – Lightweight visualisations
+- **pytest** – Unit, component, and integration testing
+- **pathlib / os** – Cross-platform file handling
+- **logging** – Structured pipeline logging
 
+---
 
-## Agile Teamwork & Structure
-I worked iteratively, testing each part of the pipeline as I built it. I used a Kanban board to manage my workflow and collaborated with peers to share blockers and breakthroughs. Everything is modular and clearly structured for collaboration:
+## Project Structure
 
-📁 **src/** - extract, transform, load logic  
-📁 **tests/** - pytest suites (unit, component, integration)  
-📁 **streamlit_app/** - dashboard pages and data utils  
-📁 **scripts/** - run_etl.py (includes automatic dashboard launch)
+    src/                 # Extract, transform, load logic
+    tests/               # Unit, component, and integration tests
+    data/
+    ├── raw/              # Original raw dataset
+    ├── processed/        # Cleaned but minimally enriched data
+    └── output/           # Final transformed dataset with insights
+    streamlit_app/        # Streamlit pages and data loaders
+    scripts/
+    └── run_etl.py        # Runs ETL pipeline and launches dashboard
 
-![alt text](docs/image-2.png)
+---
 
-## Extract
+## How to Run the Project
 
-The extract phase reads the raw CSV using pandas. I kept this step light: just validation (file path, shape) and logging. I used @st.cache_data in the Streamlit loader to avoid repeated loads.
+1. **Clone the repository**
+2. **Create and activate a virtual environment**
+3. **Install dependencies**
+   pip install -r requirements.txt
+4. **Run the ETL pipeline**
+   python scripts/run_etl.py
+5. The **Streamlit dashboard** will launch automatically in your browser.
 
-**Challenges:**
+---
 
-- Mac and Windows path compatibility issues (especially with Path() vs string paths). I had to ensure run_etl.py worked regardless of OS or folder depth.
-- Accidentally ran older test files, thinking extract had failed — fixed by adding better logging.
+## ETL Pipeline Overview
 
-![alt text](docs/image-3.png)
+### Extract
 
-## Transform
-This was the most technically challenging but rewarding part of the project:
+- Reads raw CSV using pandas
+- Validates structure and logs dataset metadata
+- Uses `@st.cache_data` for efficient reloading in Streamlit
+- Ensures file-path consistency across platforms
 
-- Cleaned 25+ columns with inconsistent formats  
-- Handled outliers (e.g. million-mile cars)  
-- Removed emojis and symbols  
-- Simplified categories like fuel type, paint colour, and transmission  
-- Standardised messy manufacturer and model names using **fuzzy matching** (TheFuzz), which helped correct variations like “Chevy” vs “Chevrolet” or “Mercedez” vs “Mercedes-Benz”  
-- Created insight columns: `price_per_mile`, `vehicle_age`, `is_budget_car`  
-- Added state name expansion, date parsing, and string truncation
+### Transform
 
+- Cleans and standardises 25+ messy columns
+- Handles outliers, emojis, and inconsistent labels
+- Applies fuzzy matching (TheFuzz) to manufacturer/model fields
+- Adds derived insights like `price_per_mile`, `vehicle_age`, `is_budget_car`
 
-![alt text](docs/image-4.png)
+### Load
 
-![alt text](docs/image-5.png)
+- Saves outputs to two locations:
+  - `data/processed/vehicles_cleaned.csv`
+  - `data/output/vehicles_final_output.csv`
 
-![alt text](docs/image-6.png)
+### Logging & Reliability
 
-## Load
-Final data was saved into two locations:
+- Structured logging used to trace progress and debug issues
+- Designed to work cross-platform (Windows/macOS)
 
-`data/processed/vehicles_cleaned.csv`  
-and  
-`data/output/vehicles_final_output.csv`
+---
 
-![alt text](docs/image-7.png)
+## Testing Strategy
 
-## Testing:
-- Unit tests: for extract and transform functions (e.g. output is not empty, column count is correct)
-- Component tests: for load functions (e.g. file saves, values persist)
-- Integration test: one `test_end_to_end_pipeline()` that runs everything on the real messy CSV and confirms that output files are created and consistent.
+- **Unit tests** – Extract and transform logic
+- **Component tests** – Output file checks
+- **Integration tests** – Full pipeline run on real data
 
-I also wrote **component and integration tests** for these to ensure transformations worked as expected across the pipeline.
+---
 
-![alt text](docs/image-8.png)
+## Streamlit Dashboard
 
-### Streamlit Dashboard
+- **Price vs Mileage** – Scatter plot with filters
+- **Price by Region** – State-level comparison
+- **Price Bands** – Analyse budget/mid/high-value vehicles
 
-After ETL, I built a multi-page Streamlit dashboard, organised like this:
+---
 
-- Price vs Mileage – scatter plot + filters
-- Price by Region – bar chart to compare states
-- Price Bands – explore how cars differ in value at low, medium, and high mileage
+## Key Insight
 
-To avoid 325MB memory errors, I filtered the data in each page script before plotting. I also made the filter widgets small and fast to respond.
+In many regions, used cars under £3,000 were not always high mileage – highlighting potential undervalued listings and challenging assumptions about cheap cars.
 
-## Most Interesting Insight 
-In many states, older budget cars below £3000 were *not* necessarily more likely to have high mileage — suggesting a pocket of undervalued, reliable listings. This contradicted my assumption and showed how regional filters really matter when car shopping.
+---
 
 ## Challenges Faced
-- **Windows/Mac Compatibility:** File paths and environment handling caused repeated bugs until I enforced use of `Path()` objects and project-root-relative logic.
-- **Large Dataset Crashing Dashboard:** The Streamlit dashboard broke due to dataset size; I fixed this by lazy loading and slicing the data based on filters before rendering.
 
-## Future Improvements
-- Add tooltips and hover info to graphs to support accessibility
-- Save user selections across pages with session state
-- Limit heavy chart rendering for faster performance
-- Incorporate a heat map showing how different areas car value and depreciation rate differ
+- Cross-platform file issues (fixed with Path objects)
+- Dashboard memory errors from large CSV (solved with filtering)
+- Long test runtime (highlighted need for smaller test samples)
+- Laptop failure 2 days before submission 
+
+---
+
+## Future Development
+
+**Testing Improvements**
+- Reduce test runtime with smaller datasets or parallel tests
+- Split out smoke tests vs full regression tests
+
+**Insight Enhancements**
+- Model depreciation vs mileage curves
+- Cluster cars by age, fuel type, and value retention
+- Spot regional pricing outliers for specific brands
+
+**Streamlit Improvements**
+- Use session state to preserve filters
+- Add tooltips and hover info
+- Make filters adapt based on prior selections
